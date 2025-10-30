@@ -6,7 +6,7 @@ export interface User {
   email: string;
   dob: string;
   gender: Gender;
-  profilePicture?: string; // Base64 encoded image or URL
+  profilePicture?: string;
   createdAt: string;
   updatedAt: string;
 }

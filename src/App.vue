@@ -5,7 +5,7 @@
       <vs-col :lg="4" :md="4" :sm="12" :xs="12">
         <div class="left-panel">
           <div class="panel-header">
-            <h2>{{ editingUser ? "Edit User" : "Add User" }}</h2>
+            <h2>{{ userStore.editingUser ? "Edit User" : "Add User" }}</h2>
           </div>
           <UserForm
             @save="onSaveUser"
@@ -19,10 +19,57 @@
         <div class="right-panel">
           <div class="panel-header">
             <h2>User List</h2>
-            <vs-button color="dark" @click="exportCSV">Export CSV</vs-button>
+            <div class="header-actions">
+              <vs-button color="dark" @click="exportCSV">Export CSV</vs-button>
+              <div class="view-toggle">
+                <vs-button
+                  color="dark"
+                  :type="userStore.viewMode === 'table' ? 'flat' : 'border'"
+                  @click="() => { userStore.viewMode = 'table' }"
+                >
+                  <v-icon
+                    icon="mdi-view-list"
+                  ></v-icon>
+                </vs-button>
+                <vs-button
+                  color="dark"
+                  :type="userStore.viewMode === 'grid' ? 'flat' : 'border'"
+                  @click="() => { userStore.viewMode = 'grid' }"
+                >
+                  <v-icon
+                    icon="mdi-view-grid"
+                  ></v-icon>
+                </vs-button>
+              </div>
+            </div>
           </div>
 
-          <UserList :users="users" @edit="startEdit" @delete="deleteUser" />
+          <div v-if="loading" class="loading-container">
+            <vs-loading type="default" text="Loading users..." />
+          </div>
+
+          <div v-else-if="error" class="error-container">
+            <vs-alert color="danger" :title="error">
+              <template #icon>
+                <v-icon icon="mdi-alert-circle" />
+              </template>
+              <vs-button 
+                color="danger" 
+                type="transparent" 
+                @click="userStore.loadUsers()"
+              >
+                Retry
+              </vs-button>
+            </vs-alert>
+          </div>
+
+          <!-- User List -->
+          <UserList 
+            v-else
+            :users="users" 
+            @edit="startEdit" 
+            @delete="deleteUser" 
+          />
         </div>
       </vs-col>
     </vs-row>
@@ -43,8 +90,14 @@ export default defineComponent({
   setup() {
     const userStore = useUserStore();
 
-    const onSaveUser = (userData: Partial<User>) => {
-      userStore.saveUser(userData);
+    userStore.initializeSubscription();
+
+    const onSaveUser = async (userData: Partial<User>) => {
+      try {
+        await userStore.saveUser(userData);
+      } catch (error) {
+        console.error('Failed to save user:', error);
+      }
     };
 
     const startEdit = (user: User) => {
@@ -55,8 +108,12 @@ export default defineComponent({
       userStore.cancelEdit();
     };
 
-    const deleteUser = (id: string) => {
-      userStore.deleteUser(id);
+    const deleteUser = async (id: string) => {
+      try {
+        await userStore.deleteUser(id);
+      } catch (error) {
+        console.error('Failed to delete user:', error);
+      }
     };
 
     const exportCSV = () => {
@@ -66,6 +123,9 @@ export default defineComponent({
     return {
       users: userStore.users,
       editingUser: userStore.editingUser,
+      loading: userStore.loading,
+      error: userStore.error,
+      userStore,
       onSaveUser,
       startEdit,
       cancelEdit,
@@ -88,7 +148,6 @@ export default defineComponent({
   margin-bottom: 1.5rem;
 }
 
-/* Left and Right Panels */
 .left-panel,
 .right-panel {
   background-color: #fff;
@@ -112,7 +171,41 @@ export default defineComponent({
   margin: 0;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.view-toggle {
+  display: flex;
+  gap: 4px;
+  border-radius: 6px;
+  background: #f8f9fa;
+}
+
+.view-toggle .vs-button {
+  margin: 0;
+  border-radius: 4px;
+  min-width: 60px;
+}
+
 h2 {
   color: #000000;
+}
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
+
+.error-container {
+  margin: 1rem 0;
+}
+
+.error-container .vs-alert {
+  margin-bottom: 0;
 }
 </style>

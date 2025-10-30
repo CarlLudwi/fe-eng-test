@@ -154,7 +154,6 @@ export default defineComponent({
 
     const userStore = useUserStore() 
 
-    // Profile picture functionality
     const fileInput = ref<HTMLInputElement>();
     const profilePicturePreview = ref<string>('');
 
