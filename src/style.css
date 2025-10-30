@@ -1,0 +1,24 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap");
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #FAFAFA;
+  color: #e5e5e5;
+  font-family: "Inter", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.vs-button {
+  border-radius: 8px !important;
+}
+
+.vs-input,
+.vs-select {
+  border-radius: 8px !important;
+}
